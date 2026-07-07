@@ -1,0 +1,18 @@
+# Render Blueprint — deploys the whole app as a single web service.
+# The Express server serves the built React client AND the /api routes from one URL.
+# Docs: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: dogs-web-api
+    runtime: node
+    plan: free
+    # Build the client, then install the server's production deps.
+    buildCommand: npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # Set this in the Render dashboard (do NOT commit real credentials).
+      - key: MONGODB_URI
+        sync: false
