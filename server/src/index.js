@@ -1,4 +1,8 @@
-require('dotenv').config();
+const path = require('path');
+// Load the repo-root .env regardless of the current working directory
+// (npm runs the server with cwd = server/). In production there is no .env
+// file and dotenv simply falls back to the real environment variables.
+require('dotenv').config({ path: path.join(__dirname, '..', '..', '.env') });
 
 const { createApp } = require('./app');
 const { connectDB } = require('./db');

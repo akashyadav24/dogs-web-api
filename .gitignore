@@ -21,5 +21,10 @@ npm-debug.log*
 # Test coverage
 coverage/
 
+# Go build artifacts
+*.exe
+server-go/server-go
+server-go/dogs-web-api-go
+
 # The original brief (not part of the solution)
 Dogs Web API.pdf

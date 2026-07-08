@@ -1,14 +1,17 @@
-# Render Blueprint — deploys the whole app as a single web service.
-# The Express server serves the built React client AND the /api routes from one URL.
+# Render Blueprint — deploys the BACKEND ONLY (Go API) as a Docker web service.
+# The frontend is deployed separately (Vercel / Netlify / Render static site)
+# and points at this service via VITE_API_BASE_URL.
+#
+# The Go server sends permissive CORS headers, so the separately-hosted
+# frontend can call this API cross-origin.
 # Docs: https://render.com/docs/blueprint-spec
 services:
   - type: web
     name: dogs-web-api
-    runtime: node
+    runtime: docker
+    dockerfilePath: ./Dockerfile.server
+    dockerContext: .
     plan: free
-    # Build the client, then install the server's production deps.
-    buildCommand: npm run build
-    startCommand: npm start
     healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV
@@ -16,3 +19,5 @@ services:
       # Set this in the Render dashboard (do NOT commit real credentials).
       - key: MONGODB_URI
         sync: false
+      - key: MONGODB_DB
+        value: dogs

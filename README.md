@@ -8,6 +8,7 @@ Built for the Hutchison "Dogs Web API" code test.
 
 - **Live app:** _<add your deployed URL here after deploying>_
 - **Stack:** React + Vite + Tailwind (frontend) · Node.js + Express (REST API) · MongoDB (persistence)
+- **Bonus:** the identical REST API is also implemented in **Go** (`net/http` + MongoDB driver) under [`server-go/`](./server-go) — see its [README](./server-go/README.md).
 
 ---
 
@@ -147,23 +148,46 @@ npm test        # from the repo root (runs the server test suite)
 Coverage includes seeding, every CRUD path, search, validation (`400`), duplicates
 (`409`), not-found (`404`) and all sub-breed operations.
 
-## Deployment
+## Deployment (split: frontend + backend deployed separately)
 
-The app deploys as a **single web service** using the included [`render.yaml`](./render.yaml)
-blueprint (Render has a free tier and needs no payment details for a web service):
+The **backend (Go API)** deploys to [Render](https://render.com) as a Docker service, and the
+**frontend (React static build)** deploys to [Vercel](https://vercel.com). Both have free tiers
+with no payment details required. The frontend calls the backend via `VITE_API_BASE_URL`; the Go
+server sends permissive CORS headers so cross-origin requests work.
 
-1. Create a free **MongoDB Atlas** M0 cluster and copy its connection string.
-2. Push this repo to GitHub.
-3. On [Render](https://render.com): **New ▸ Blueprint**, point it at the repo.
-   Render reads `render.yaml` and configures:
-   - Build command: `npm run build`
-   - Start command: `npm start`
-   - Health check: `/api/health`
-4. Set the `MONGODB_URI` environment variable in the Render dashboard (kept out of git).
-5. Deploy, then open the service URL.
+### 1. Database — MongoDB Atlas
+Create a free **M0** cluster. Add a database user, allow network access from anywhere
+(`0.0.0.0/0`), and copy the connection string
+(`mongodb+srv://<user>:<pass>@<cluster>.mongodb.net/`).
 
-> **Note:** Render's free tier spins the service down after inactivity, so the very first
-> request after a while may take ~30–50 seconds to wake up. Subsequent requests are fast.
+### 2. Push to GitHub
+Push this repo to a **public** repository.
+
+### 3. Backend → Render (deploy first, to get its URL)
+- **New ▸ Blueprint**, point it at the repo. Render reads [`render.yaml`](./render.yaml) and
+  builds the API-only image from [`Dockerfile.server`](./Dockerfile.server) (health check
+  `/api/health`).
+- Set the `MONGODB_URI` environment variable in the dashboard (kept out of git). Optionally set
+  `MONGODB_DB` (defaults to `dogs`).
+- Deploy → note the URL, e.g. `https://dogs-web-api.onrender.com`.
+
+### 4. Frontend → Vercel
+- **New Project** → import the repo → set **Root Directory** to `client`. Vercel reads
+  [`client/vercel.json`](./client/vercel.json) (Vite framework + SPA rewrite).
+- Add an environment variable **`VITE_API_BASE_URL`** = your Render backend URL (no trailing
+  slash), e.g. `https://dogs-web-api.onrender.com`.
+- Deploy → open the Vercel URL. That is the public app link.
+
+> **Verify the backend image locally:**
+> `docker build -f Dockerfile.server -t dogs-api . && docker run -p 8081:4000 -e MONGODB_URI=... dogs-api`
+> then `curl localhost:8081/api/health`.
+
+> **Note:** Render's free tier spins the service down after inactivity, so the first request after
+> a while may take ~30–50 seconds to wake up. Subsequent requests are fast.
+
+> **Alternatives:** [`Dockerfile`](./Dockerfile) is an all-in-one image (Go serves the API **and**
+> the built client from one URL) if you'd rather deploy a single service. The Node backend can be
+> deployed the same way via the root `npm run build` + `npm start` scripts.
 
 ## Project structure
 

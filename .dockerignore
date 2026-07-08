@@ -1,0 +1,10 @@
+# Keep the build context small and reproducible.
+**/node_modules
+client/dist
+server/node_modules
+server-go/server
+server-go/dogs-web-api-go
+.git
+.env
+*.log
+Dogs Web API.pdf
